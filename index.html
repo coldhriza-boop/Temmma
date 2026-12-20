@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Мои итоги по IT 2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  body.frozen {
+    animation: freeze 0.1s infinite;
+    pointer-events: none;
+  }
+  @keyframes freeze {
+    0%   { filter: none; transform: translate(0,0); }
+    25%  { filter: invert(1) hue-rotate(90deg); transform: translate(2px,-1px); }
+    50%  { filter: none blur(1px); transform: translate(-2px,1px); }
+    75%  { filter: invert(1) saturate(3); transform: translate(1px,2px); }
+    100% { filter: none; transform: translate(0,0); }
+  }
+
+  header {
+    padding: 60px 20px 40px;
+    text-align: center;
+    border-bottom: 1px solid #222;
+  }
+  header h1 {
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+  }
+  header h1 span { color: #0f0; }
+
+  #pc-wrap {
+    cursor: pointer;
+    display: inline-block;
+    transition: transform 0.2s;
+    position: relative;
+  }
+  #pc-wrap:hover { transform: scale(1.05); }
+  #pc-wrap.shake { animation: shake 0.3s; }
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(-5px,3px); }
+    50% { transform: translate(4px,-2px); }
+    75% { transform: translate(-3px,-3px); }
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  section {
+    margin-bottom: 60px;
+    border: 1px solid #222;
+    border-radius: 8px;
+    padding: 30px;
+    background: #0a0a0a;
+  }
+  section h2 {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 25px;
+    border-left: 6px solid #0f0;
+    padding-left: 15px;
+    text-transform: uppercase;
+  }
+  section h2 .ico { margin-right: 10px; vertical-align: middle; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 20px;
+    transition: all 0.3s;
+  }
+  .card:hover {
+    border-color: #0f0;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,255,0,0.15);
+  }
+  .card h3 {
+    font-weight: 900;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #0f0;
+  }
+  .card p {
+    font-weight: 700;
+    line-height: 1.5;
+    color: #ccc;
+  }
+
+  .me-block {
+    text-align: center;
+    padding: 50px 20px;
+  }
+  .me-block .big {
+    font-size: 4rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #0f0, #0ff, #f0f, #0f0);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: grad 4s linear infinite;
+    text-transform: uppercase;
+  }
+  @keyframes grad {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  .me-block .sub {
+    margin-top: 15px;
+    font-weight: 700;
+    color: #888;
+    letter-spacing: 2px;
+  }
+
+  .goals li, .tf-stats li {
+    list-style: none;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    background: #111;
+    border-left: 4px solid #0f0;
+    font-weight: 700;
+    border-radius: 4px;
+  }
+
+  .tf-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+  }
+  .tf-stats li {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 1.1rem;
+  }
+  .tf-stats .num {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #0f0;
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #444;
+    font-weight: 700;
+    border-top: 1px solid #222;
+  }
+
+  /* Искры */
+  .spark {
+    position: fixed;
+    width: 4px;
+    height: 4px;
+    background: #ff0;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 8px #ff0, 0 0 16px #f80;
+    z-index: 9999;
+  }
+
+  #broken-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+  #broken-overlay.show { display: flex; }
+  #broken-overlay h1 {
+    font-size: 4rem;
+    font-weight: 900;
+    color: #f00;
+    animation: blink 0.5s infinite;
+    margin-bottom: 20px;
+  }
+  #broken-overlay p {
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+  }
+  #broken-overlay button {
+    background: #0f0;
+    color: #000;
+    border: none;
+    padding: 12px 30px;
+    font-weight: 900;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  @keyframes blink {
+    0%,50% { opacity: 1; }
+    51%,100% { opacity: 0.3; }
+  }
+
+  .hint {
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: #333;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Мои итоги по <span>IT</span> 2026</h1>
+  <div id="pc-wrap" title="Попробуй нажать...">
+    <!-- Минималистичный SVG компьютера -->
+    <svg id="pc-svg" width="220" height="180" viewBox="0 0 220 180">
+      <!-- Монитор -->
+      <rect id="monitor" x="30" y="10" width="160" height="100" rx="6" fill="#111" stroke="#0f0" stroke-width="2"/>
+      <rect id="screen" x="40" y="20" width="140" height="80" fill="#001a00"/>
+      <!-- Текст на экране -->
+      <text x="110" y="55" text-anchor="middle" fill="#0f0" font-family="monospace" font-size="12" font-weight="bold">&gt; IT_2026</text>
+      <text x="110" y="75" text-anchor="middle" fill="#0f0" font-family="monospace" font-size="10">_</text>
+      <!-- Ножка -->
+      <rect x="95" y="110" width="30" height="10" fill="#222"/>
+      <rect x="70" y="120" width="80" height="6" rx="2" fill="#333"/>
+      <!-- Системник -->
+      <rect id="tower" x="175" y="40" width="35" height="80" rx="3" fill="#111" stroke="#0f0" stroke-width="1.5"/>
+      <circle id="led" cx="192" cy="55" r="2" fill="#0f0"/>
+      <rect x="180" y="70" width="25" height="2" fill="#222"/>
+      <rect x="180" y="76" width="25" height="2" fill="#222"/>
+      <rect x="180" y="82" width="25" height="2" fill="#222"/>
+    </svg>
+  </div>
+  <div class="hint">(подсказка: нажми на компьютер)</div>
+</header>
+
+<main>
+
+  <!-- УЧЁБА -->
+  <section>
+    <h2>
+      <svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f0" stroke-width="2">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      </svg>
+      Учёба
+    </h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Физика</h3>
+        <p>Разобрался с основами механики и электричества. Формулы больше не пугают.</p>
+      </div>
+      <div class="card">
+        <h3>КПД 8 rkfcc</h3>
+        <p>Решал задачи на коэффициент полезного действия. Выходило не сразу, но получилось.</p>
+      </div>
+      <div class="card">
+        <h3>Дисциплина</h3>
+        <p>Научился делать уроки без откладывания на последнюю ночь.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- IT -->
+  <section>
+    <h2>
+      <svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f0" stroke-width="2">
+        <polyline points="16 18 22 12 16 6"/>
+        <polyline points="8 6 2 12 8 18"/>
+      </svg>
+      IT
+    </h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Python</h3>
+        <p>Изучил синтаксис, циклы, функции, списки и основы ООП. Пишу небольшие скрипты.</p>
+      </div>
+      <div class="card">
+        <h3>Первый сайт</h3>
+        <p>Сделал этот одностраничник своими руками — HTML, CSS, JS, без библиотек.</p>
+      </div>
+      <div class="card">
+        <h3>Логика</h3>
+        <p>Научился думать как программист: разбивать задачу на части и решать по кусочкам.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TF2 -->
+  <section>
+    <h2>
+      <svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f0" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+        <line x1="9" y1="9" x2="9.01" y2="9"/>
+        <line x1="15" y1="9" x2="15.01" y2="9"/>
+      </svg>
+      Team Fortress 2
+    </h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Казуал-режим</h3>
+        <p>Достиг <b>40-го уровня</b>. Прокачал всех основных классов.</p>
+      </div>
+      <div class="card">
+        <h3>Рекорд за Хэви</h3>
+        <p>Выбил <b>26 очков за один раунд</b> играя за Хэви. Личный_best.</p>
+      </div>
+      <div class="card">
+        <h3>Командная игра</h3>
+        <p>Научился играть в команде, понимать роли и помогать своим.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- КРАСАВЧИК Я -->
+  <section class="me-block">
+    <svg width="100" height="100" viewBox="0 0 100 100" style="margin-bottom:20px;">
+      <circle cx="50" cy="35" r="20" fill="none" stroke="#0f0" stroke-width="3"/>
+      <path d="M20 90 Q50 60 80 90" fill="none" stroke="#0f0" stroke-width="3"/>
+      <circle cx="43" cy="32" r="2" fill="#0f0"/>
+      <circle cx="57" cy="32" r="2" fill="#0f0"/>
+      <path d="M42 42 Q50 48 58 42" fill="none" stroke="#0f0" stroke-width="2"/>
+    </svg>
+    <div class="big">Красавчик — Я</div>
+    <div class="sub">★ Итог 2026 года ★</div>
+  </section>
+
+  <!-- ЦЕЛИ 2027 -->
+  <section>
+    <h2>
+      <svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f0" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <circle cx="12" cy="12" r="6"/>
+        <circle cx="12" cy="12" r="2"/>
+      </svg>
+      Цели на 2027 год
+    </h2>
+    <ul class="goals">
+      <li>💰 Зарабатывать хоть какие-то деньги на фрилансе</li>
+      <li>🎮 До 2027 года получить <b>60-й уровень</b> в TF2</li>
+    </ul>
+  </section>
+
+  <!-- ДОСТИЖЕНИЯ TF2 -->
+  <section>
+    <h2>
+      <svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f0" stroke-width="2">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 7 7 7 7"/>
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 17 7 17 7"/>
+        <path d="M4 22h16"/>
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+      </svg>
+      Мои достижения в Team Fortress 2
+    </h2>
+    <ul class="tf-stats">
+      <li><span class="num">40</span><span>уровень в казуале</span></li>
+      <li><span class="num">26</span><span>очков за Хэви за один раунд</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 · Сделано своими руками
+</footer>
+
+<div id="broken-overlay">
+  <h1>СИСТЕМА СЛОМАНА</h1>
+  <p>Компьютер не выдержал твоих кликов...</p>
+  <button onclick="location.reload()">Перезагрузить</button>
+</div>
+
+<script>
+  const pcWrap = document.getElementById('pc-wrap');
+  const screen = document.getElementById('screen');
+  const led = document.getElementById('led');
+  const monitor = document.getElementById('monitor');
+  const tower = document.getElementById('tower');
+  const overlay = document.getElementById('broken-overlay');
+
+  let clicks = 0;
+  const maxClicks = 10;
+  let audioCtx = null;
+
+  function getAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e) {}
+    }
+    return audioCtx;
+  }
+
+  // Звук искры/электричества
+  function playSpark() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const duration = 0.25;
+    const bufferSize = ctx.sampleRate * duration;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/bufferSize, 2);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 1500;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.3;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  }
+
+  // Финальный звук поломки
+  function playBreak() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const duration = 1.2;
+    const bufferSize = ctx.sampleRate * duration;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const t = i / ctx.sampleRate;
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t/duration, 1.5) * 0.8
+              + Math.sin(2*Math.PI*80*t) * Math.pow(1 - t/duration, 2) * 0.5;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.5;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  }
+
+  // Создание искр
+  function createSparks(x, y, count = 15) {
+    for (let i = 0; i < count; i++) {
+      const spark = document.createElement('div');
+      spark.className = 'spark';
+      spark.style.left = x + 'px';
+      spark.style.top = y + 'px';
+      const colors = ['#ff0', '#f80', '#f00', '#fff'];
+      spark.style.background = colors[Math.floor(Math.random()*colors.length)];
+      spark.style.boxShadow = `0 0 8px ${spark.style.background}`;
+      document.body.appendChild(spark);
+
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 80 + Math.random() * 150;
+      const dx = Math.cos(angle) * speed;
+      const dy = Math.sin(angle) * speed;
+
+      spark.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy + 100}px) scale(0)`, opacity: 0 }
+      ], {
+        duration: 600 + Math.random() * 400,
+        easing: 'cubic-bezier(0.1, 0.7, 0.3, 1)'
+      }).onfinish = () => spark.remove();
+    }
+  }
+
+  pcWrap.addEventListener('click', (e) => {
+    if (clicks >= maxClicks) return;
+    clicks++;
+
+    const rect = pcWrap.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    pcWrap.classList.remove('shake');
+    void pcWrap.offsetWidth;
+    pcWrap.classList.add('shake');
+
+    createSparks(cx, cy, 10 + clicks * 2);
+    playSpark();
+
+    // Прогресс поломки
+    const ratio = clicks / maxClicks;
+    // Экран мерцает/гаснет
+    const green = Math.floor(26 * (1 - ratio));
+    screen.setAttribute('fill', `rgb(0,${green},0)`);
+    // LED мигает красным
+    led.setAttribute('fill', ratio > 0.5 ? '#f00' : (ratio > 0.3 ? '#ff0' : '#0f0'));
+    // Монитор начинает кривиться
+    if (ratio > 0.4) {
+      monitor.setAttribute('stroke', ratio > 0.7 ? '#f00' : '#ff0');
+    }
+    if (ratio > 0.7) {
+      tower.setAttribute('stroke', '#f00');
+    }
+
+    if (clicks >= maxClicks) {
+      // Финальная поломка
+      setTimeout(() => {
+        playBreak();
+        createSparks(cx, cy, 60);
+        document.body.classList.add('frozen');
+        // Через секунду показываем оверлей
+        setTimeout(() => {
+          overlay.classList.add('show');
+        }, 1200);
+      }, 300);
+    }
+  });
+</script>
+
+</body>
+</html>
